@@ -1,1 +1,0 @@
-# savas-airflow-git-sync
