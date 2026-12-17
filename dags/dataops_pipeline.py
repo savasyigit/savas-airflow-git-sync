@@ -20,18 +20,22 @@ with DAG(
         command="""
             set -e
 
-            cd /dataops
+            REPO_DIR="/home/ssh_train/savas-airflow-git-sync"
 
-            if [ ! -d savas-airflow-git-sync ]; then
-                git clone -b main https://github.com/savasyigit/savas-airflow-git-sync.git
+            # Clone repository if it does not exist.
+            if [ ! -d "$REPO_DIR/.git" ]; then
+                git clone -b main \
+                    https://github.com/savasyigit/savas-airflow-git-sync.git \
+                    "$REPO_DIR"
             else
-                cd savas-airflow-git-sync
+                # Update repository from GitHub main branch.
+                cd "$REPO_DIR"
                 git fetch origin main
                 git reset --hard origin/main
-                cd ..
             fi
 
-            cd /dataops/savas-airflow-git-sync
+            # Run Spark application.
+            cd "$REPO_DIR"
 
             spark-submit src/clean_transactions.py
         """,
